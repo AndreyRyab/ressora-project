@@ -18,7 +18,7 @@ There are no tests or TypeScript. `scripts/setupTypeScript.js` is unused, left o
 
 ## CI and workflows
 
-- `.github/workflows/claude.yml` answers `/claude ...` comments on issues and PRs with `anthropics/claude-code-action`, read-only (model `claude-sonnet-5-5`, secret `ANTHROPIC_API_KEY`). The Claude Code CLI version is pinned in `.github/claude-code/package-lock.json`. Keep it in step with the version the pinned action release is built for.
+- `.github/workflows/claude.yml` answers `/claude ...` comments on issues and PRs with `anthropics/claude-code-action`, read-only (model `claude-sonnet-5-5`, secret `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`). The Claude Code CLI version is pinned in `.github/claude-code/package-lock.json`. Keep it in step with the version the pinned action release is built for.
 - Every `uses:` is pinned to a full commit SHA with the version in a trailing comment. Keep this pattern when you add or bump actions.
 - `.github/jactionlint.yaml` holds the linter config. Its `ignores` entries need a `reason` and an `expires` date. The only one accepts `dangerous-triggers` for `claude.yml`, whose `issue_comment` trigger is required.
 
