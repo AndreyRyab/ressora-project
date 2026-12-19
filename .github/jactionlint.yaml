@@ -6,6 +6,9 @@ ignores:
     file: .github/workflows/claude.yml
     reason: >-
       issue_comment нужен для команды /claude. Job запускается только для
-      OWNER/MEMBER/COLLABORATOR, action дополнительно проверяет write-доступ;
-      код PR не выгружается; токен job: contents read, issues write.
+      OWNER/MEMBER/COLLABORATOR, action дополнительно проверяет write-доступ
+      и пропускает PR из форков. Токен job: contents write, issues write.
+      Режим acceptEdits: правки только в checkout, Bash ограничен
+      git-обёртками action, которые пушат только в ветку сессии, так что код
+      из checkout не запускается.
     expires: "2027-03-19"

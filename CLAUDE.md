@@ -18,7 +18,8 @@ There are no tests or TypeScript. `scripts/setupTypeScript.js` is unused, left o
 
 ## CI and workflows
 
-- `.github/workflows/claude.yml` answers `/claude ...` comments on issues and PRs with `anthropics/claude-code-action`, read-only (model `claude-sonnet-5-5`, secret `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`). The Claude Code CLI version is pinned in `.github/claude-code/package-lock.json`. Keep it in step with the version the pinned action release is built for.
+- `.github/workflows/claude.yml` answers `/claude ...` comments on issues and PRs with `anthropics/claude-code-action` (model `claude-sonnet-5-5`, secret `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`). The Claude Code CLI version is pinned in `.github/claude-code/package-lock.json`. Keep it in step with the version the pinned action release is built for.
+- The Claude job has `contents: write` and can edit and push. On an issue it pushes to a new `claude/` branch, and on an open PR to that PR's branch. It never pushes to `main` and does not open PRs itself. Its Bash is limited to the action's git wrappers (`--permission-mode acceptEdits`), so it cannot run `npm` or other commands, and `GITHUB_TOKEN` cannot push changes to `.github/workflows/`.
 - Every `uses:` is pinned to a full commit SHA with the version in a trailing comment. Keep this pattern when you add or bump actions.
 - `.github/jactionlint.yaml` holds the linter config. Its `ignores` entries need a `reason` and an `expires` date. The only one accepts `dangerous-triggers` for `claude.yml`, whose `issue_comment` trigger is required.
 

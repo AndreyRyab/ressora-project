@@ -1,7 +1,9 @@
 name: Claude
 
-# Answers "/claude ..." comments on issues and pull requests. Read-only: the
-# agent can read the repository and reply in a comment, but cannot push code.
+# Answers "/claude ..." comments on issues and pull requests. The agent can
+# edit files and push commits: on an issue to a new claude/ branch, on an open
+# pull request to its branch. It does not open pull requests itself; it replies
+# with a link to open one. It never pushes to the default branch.
 on:
   issue_comment:
     types: [created]
@@ -28,7 +30,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
-      contents: read # read the repository to answer questions about it
+      contents: write # push Claude's commits to its own branch or the pull request branch
       issues: write # post the answer as a comment on the issue or pull request
       pull-requests: read # the action looks up the branch of a pull request it is asked about
     steps:
@@ -60,10 +62,14 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}
           path_to_claude_code_executable: ${{ steps.cli.outputs.path }}
+          # acceptEdits: file edits only inside the checkout. Bash stays limited
+          # to the action's git add/rm/commit/push wrappers, which push only to
+          # the session's branch; any other command is denied. Set explicitly so
+          # a change of the action's default mode cannot widen this.
           claude_args: >-
             --model claude-sonnet-5-5
-            --max-turns 15
-            --disallowedTools Bash,Edit,Write,MultiEdit,NotebookEdit
+            --max-turns 30
+            --permission-mode acceptEdits
 
       # The action hides the session output. On failure, print only the error
       # message of the final result, not tool output or the conversation.
