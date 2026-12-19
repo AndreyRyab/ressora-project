@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/jdx/jactionlint/v2.7.2/schema/jactionlint-config.json
+profile: default
+
+ignores:
+  - rule: dangerous-triggers
+    file: .github/workflows/claude.yml
+    reason: >-
+      issue_comment нужен для команды /claude. Job запускается только для
+      OWNER/MEMBER/COLLABORATOR, action дополнительно проверяет write-доступ;
+      код PR не выгружается; токен job: contents read, issues write.
+    expires: "2027-03-19"

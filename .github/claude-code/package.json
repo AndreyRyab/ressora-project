@@ -1,0 +1,8 @@
+{
+  "name": "claude-code-ci",
+  "private": true,
+  "description": "Pins the Claude Code CLI that .github/workflows/claude.yml installs with npm ci. Keep the version in step with the one claude-code-action is built for.",
+  "dependencies": {
+    "@anthropic-ai/claude-code": "2.1.345"
+  }
+}

@@ -1,0 +1,64 @@
+name: Claude
+
+# Answers "/claude ..." comments on issues and pull requests. Read-only: the
+# agent can read the repository and reply in a comment, but cannot push code.
+on:
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+# One run per issue or pull request at a time. A new comment waits for the
+# running answer instead of cancelling it halfway.
+concurrency:
+  group: claude-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  claude:
+    name: Answer /claude comment
+    # The action also checks that the commenter has write access; this gate
+    # keeps outsiders' comments from starting a job with the secret at all.
+    if: >-
+      ${{
+        contains(github.event.comment.body, '/claude') &&
+        contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association) &&
+        github.event.comment.user.type != 'Bot'
+      }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read # read the repository to answer questions about it
+      issues: write # post the answer as a comment on the issue or pull request
+      pull-requests: read # the action looks up the branch of a pull request it is asked about
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      # Claude Code 2.1.345, the version claude-code-action v1.0.298 is built
+      # for, pinned with its integrity hashes in .github/claude-code/package-lock.json.
+      # No lifecycle scripts run: the native binary of the platform package is
+      # used directly instead of the wrapper that a postinstall script sets up.
+      - name: Install Claude Code
+        id: cli
+        shell: bash
+        run: |
+          npm ci --prefix .github/claude-code --ignore-scripts --no-audit --no-fund
+          bin="$GITHUB_WORKSPACE/.github/claude-code/node_modules/@anthropic-ai/claude-code-linux-x64/claude"
+          "$bin" --version
+          echo "path=$bin" >> "$GITHUB_OUTPUT"
+
+      - name: Run Claude
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+        with:
+          trigger_phrase: /claude
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ github.token }}
+          path_to_claude_code_executable: ${{ steps.cli.outputs.path }}
+          claude_args: >-
+            --model claude-sonnet-5-5
+            --max-turns 15
+            --disallowedTools Bash,Edit,Write,MultiEdit,NotebookEdit

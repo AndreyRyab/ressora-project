@@ -9,3 +9,6 @@
 .vercel
 
 .package-lock.json
+
+.cache/
+.github/claude-code/node_modules/
